@@ -1,6 +1,6 @@
 @font-face{font-family:Time;src:url(clock.woff2) format('woff2');font-display:swap}
-@font-face{font-family:Song;src:url(letter.woff2?v=2027e) format('woff2');font-display:swap}
-@font-face{font-family:Pen;src:url(ink.woff2?v=2027e) format('woff2');font-display:swap}
+@font-face{font-family:Song;src:url(letter.woff2?v=2027f) format('woff2');font-display:swap}
+@font-face{font-family:Pen;src:url(ink.woff2?v=2027f) format('woff2');font-display:swap}
 :root{color-scheme:dark;--gold:#f4ce90;--paper:#fff0d5;--font:Song,"Songti SC","Noto Serif CJK SC","STSong",serif;--side:clamp(21px,4vw,70px);--top:max(env(safe-area-inset-top,0px),clamp(18px,4vh,42px));--foot:max(21px,env(safe-area-inset-bottom,0px));--year:min(26vw,21.5vh,260px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body,main{margin:0;width:100%;height:100%;overflow:hidden}
@@ -409,3 +409,64 @@ body[data-mode=letter] #app{touch-action:pan-y pinch-zoom}
  #patient,#peek{font-size:15px}
  #watchTip{letter-spacing:.08em}
 }
+
+/* A sheet of writing paper against the night sky. */
+#wishView{display:flex;flex-direction:column;align-items:center;padding:calc(var(--top) + 53px) 0 max(26px,var(--foot));overscroll-behavior:contain}
+#wishView #wishPanel{position:relative;margin:auto 0;width:min(88vw,528px);flex:none}
+#wishPanel h1{font:clamp(29px,min(8.6vw,5.6vh),52px)/1.4 Pen,var(--font);letter-spacing:.06em;margin:clamp(10px,1.8vh,18px) 0 clamp(21px,4vh,38px);color:#ffe5bc}
+#wishPanel .kicker{font-size:clamp(13px,1.8vh,16px);letter-spacing:.22em;gap:11px}
+#postcard{width:100%;aspect-ratio:2;min-height:191px;position:relative;isolation:isolate;display:block;box-shadow:0 7px 36px #0006,0 0 50px #ffc47514;background:#faecd3;cursor:text}
+#wishPaper{display:block}
+#inkwell{box-sizing:border-box;position:absolute;top:24%;width:85%;height:50%;left:7.5%;padding:0;resize:none;display:block;pointer-events:auto;touch-action:pan-y pinch-zoom;user-select:text;-webkit-user-select:text;appearance:none;background:transparent;border:none;outline:0;color:#492c20;font:clamp(16px,4.7vw,20px)/1.88 var(--font);letter-spacing:.035em;caret-color:#b13e24;word-break:break-all;scrollbar-width:thin;scrollbar-color:#bb8159 transparent}
+#postcard:focus-within{box-shadow:0 5px 36px #0006,0 0 48px #ffc36d35,0 0 1px 1px #ffd392}
+#inkwell::placeholder{color:#936b51;opacity:.86}
+#paperCount{position:absolute;right:7.5%;top:10%;color:#866246;font:13px/1.2 Georgia,serif;letter-spacing:.06em}
+#wishPanel #form small{font-size:clamp(12px,1.7vh,14px);line-height:1.6;margin:clamp(14px,2.4vh,26px) 0 0;color:#dfcbb3;letter-spacing:.06em;text-shadow:0 1px 7px #0b0a0b}
+#wishPanel .primary{margin-top:clamp(17px,3vh,31px);padding-inline:27px;min-height:48px}
+#wishPanel #fly svg{height:22px;width:25px}
+#wishPanel .textBtn{margin-top:12px;padding:8px;font-size:15px;color:#f8d8ab;text-shadow:0 1px 5px #0b0a0b}
+#wishPanel #letterBack{font-size:14px;opacity:.85}
+#airmail,#constellation{position:fixed;inset:0;pointer-events:none}
+#constellation button{position:absolute;display:block;width:44px;height:44px;border-radius:50%;transform:translate(-50%,-50%);touch-action:manipulation}
+#constellation button:focus-visible{outline:1px solid #ffdb8b}
+#airNote{position:fixed;color:#fff0d4;bottom:max(14%,var(--foot));font:clamp(19px,5vw,27px) var(--font);text-shadow:0 1px 12px #000;letter-spacing:.15em;opacity:0;transition:opacity .52s;pointer-events:none}
+#airNote.show{opacity:1}
+body.flying header,body.flying #wishPanel{visibility:hidden;opacity:0}
+body.flying #wishView{overflow:hidden}
+body.flying #town{opacity:.43}
+body.starred #wishView{padding-top:var(--below-sky);background:linear-gradient(transparent 30%,#090a195e 70%,#10101c33)}
+body.starred #wishPanel{margin:0;width:min(88vw,510px)}
+body.starred header{background:linear-gradient(#05070c99,transparent)}
+body.starred #sent h1{margin:clamp(9px,1.42vh,16px) 0 .52em}
+#wishWords{margin:auto;color:#fff3df;text-shadow:0 1px 5px #000;font:clamp(18px,min(5.4vw,3.18vh),27px)/1.65 var(--font);max-width:98%;word-break:break-word;white-space:pre-line;letter-spacing:.035em}
+.moreWishes{display:flex;justify-content:center;gap:12px;align-items:center;margin-top:10px}
+.moreWishes i{width:3px;height:3px;border-radius:50%;background:#e9bf83}
+#wishPanel .moreWishes button{margin:0}
+body.starred #wishPanel #letterBack{margin-top:0}
+body.starred #wishView{scrollbar-width:thin}
+body.starred #wishView #airmail,body.starred #constellation{position:absolute;height:100%}
+body.starred #town{opacity:.63}
+@media(max-height:620px){
+ #wishPanel h1{font-size:28px;margin:7px 0 12px}
+ #wishPanel #form small{margin-top:10px}
+ #wishPanel .primary{margin-top:12px;min-height:43px;height:43px}
+ #wishPanel .textBtn{margin-top:4px}
+ #wishView #wishPanel{width:min(88vw,415px)}
+ #postcard{min-height:182px}
+}
+@media(max-height:485px){
+ #wishView{padding-top:61px}
+ body[data-mode=wish] header{top:6px}
+ #wishPanel #form .kicker{display:none}
+ body[data-mode=wish] #audio{width:38px;height:38px}
+}
+#pages:not(:has(button:not([hidden]))){display:none}
+/* Keep the route illustration behind the writing, including on short displays. */
+body[data-mode=wish] #town{opacity:.58}
+body[data-mode=wish].flying #town{opacity:.4}
+body[data-mode=wish] #wishPanel .textBtn{color:#ffe3bf;text-shadow:0 1px 4px #000,0 0 10px #040711,0 0 4px #000}
+body[data-mode=wish] #wishPanel #letterBack{opacity:1}
+body[data-mode=wish]:not(.starred) #wishPanel:has(#starBack:not([hidden])) #letterBack{display:inline-flex}
+#form:has(#starBack:not([hidden])) #starBack{margin-bottom:0}
+#wishPanel #form:has(#starBack:not([hidden])) + #sent + #letterBack{margin-top:0}
+#memoryWarning{color:#ffe3bf;margin-bottom:0}
