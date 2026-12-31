@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>下一站，和你 · 2027</title>
+<meta name="description" content="一张从石家庄铁道大学出发的双人车票。轻触夜空，和我一起走进 2027。">
+<meta property="og:title" content="下一站，和你 · 给你的跨年烟花">
+<meta property="og:description" content="两张靠在一起的车票，从铁大出发，去往我们的每一个明天。">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://rongxuankai.github.io/web.github.io/2027/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="铁大雪夜，列车前并肩站着两个人，身后是跨年烟花。">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#030407">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="star.svg">
+<link rel="preload" href="clock.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="design.css">
+</head>
+<body data-mode="start" data-stop="0">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="spark" viewBox="0 0 32 32"><path d="M16 0C17.8 13 19 14 30 16C19 18 17.8 19 16 32C14.2 19 13 18 2 16C13 14 14.2 13 16 0Z" fill="currentColor"/></symbol>
+<symbol id="arrow" viewBox="0 0 32 20"><path d="M1 10h28M21 2l8.5 8-8.5 8" stroke="currentColor" stroke-width="1.5" fill="none"/></symbol>
+<symbol id="train" viewBox="0 0 44 44"><g stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" fill="none"><rect x="9" y="6" width="26" height="27" rx="6"/><rect x="13" y="13.5" width="18" height="9.5" rx="2"/><path d="M22 14v8.5M18 10h8M14 33l-6 7m22-7 6 7M12 36.5h20M16 6l6-4 6 4"/></g><circle fill="currentColor" cx="15.5" cy="28" r="1.9"/><circle fill="currentColor" cx="28.5" cy="28" r="1.9"/></symbol>
+<symbol id="letter" viewBox="0 0 42 34"><g stroke="currentColor" fill="none" stroke-width="1.5"><rect x="2" y="3" width="38" height="28" rx="2.5"/><path d="M3 5l18 14L39 5M3 30l13-14m23 14L26 16"/></g><use href="#spark" x="14" y="11" width="14" height="14"/></symbol>
+</defs></svg>
+<main id="app">
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <canvas id="clouds" aria-hidden="true"></canvas>
+  <canvas id="glitter" aria-hidden="true"></canvas>
+  <canvas id="town" aria-hidden="true"></canvas>
+  <section id="mini" hidden aria-label="三维微缩世界">
+    <canvas id="model"></canvas>
+    <canvas id="light" aria-hidden="true"></canvas>
+    <div id="hotspots"></div>
+  </section>
+  <canvas id="show" aria-hidden="true"></canvas>
+  <header>
+    <button id="brand" aria-label="查看旅程车票"><svg><use href="#train"/></svg><span>下一站，和你</span></button>
+    <button id="audio" aria-label="打开音乐" aria-pressed="false"><i></i><i></i><i></i><i></i><i></i></button>
+  </header>
+  <section id="opening">
+    <div class="hero"><p class="kicker" id="toYou">写给我最喜欢的人</p>
+    <div id="year" aria-label="2026"><div class="digits"><span>202</span><span class="last"><b>6</b><b>7</b></span></div>
+      <canvas id="orbit" aria-hidden="true"></canvas>
+    </div>
+    <div id="greet">新年快乐，亲爱的。</div>
+    </div>
+    <button id="ignite" aria-label="轻触夜空，放一朵烟花">
+     <span class="round"><svg id="burst" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round"></svg></span>
+     <span>轻触夜空，放一朵烟花</span>
+    </button>
+    <button class="primary" id="depart"><span>和我一起出发</span><svg><use href="#arrow"/></svg></button>
+    <div class="footerdate">2026.12.31<svg><use href="#spark"/></svg>2027.01.01</div>
+  </section>
+  <section id="story" hidden>
+    <div class="headings"><button id="route" aria-label="查看全部车站"></button><h1 id="title"></h1><span id="hint">拖动旋转 · 点亮星光</span></div>
+    <div id="bottomStory">
+      <div id="line" aria-live="polite"></div>
+      <nav>
+        <button id="prev" aria-label="上一站"><svg><use href="#arrow"/></svg></button>
+        <button id="progress" aria-label="打开车票，选择车站"></button>
+        <button id="next" class="primary"><span>下一站</span><svg><use href="#arrow"/></svg></button>
+      </nav>
+    </div>
+  </section>
+  <section id="ending" hidden>
+    <div class="mailbox">
+      <p class="kicker">2027 · 第一封信</p>
+      <h1>往后的每一年</h1>
+      <article id="message"></article>
+      <button class="primary" id="wishOpen">许个愿吧 <svg><use href="#spark"/></svg></button>
+    </div>
+  </section>
+  <section id="wishView" hidden>
+    <div id="wishPanel">
+      <p class="kicker">2027 · 我们的愿望</p>
+      <h1>把心愿放上夜空</h1>
+      <form id="form"><input type="text" maxlength="42" autocomplete="off" placeholder="新的一年，我想和你……" aria-label="写下你的心愿">
+        <small>只留在这台设备上，也可以在心里默念。</small>
+        <button class="primary" type="submit">放飞心愿 <svg><use href="#spark"/></svg></button>
+      </form>
+      <div id="sent" hidden>
+        <div id="wishWords"></div><div id="medal" hidden></div>
+        <button class="primary" id="save">收藏纪念车票 <svg><use href="#letter"/></svg></button>
+        <button class="textBtn" id="again">再看一次烟花</button>
+      </div>
+      <button class="textBtn" id="letterBack">回到信里</button>
+    </div>
+  </section>
+  <aside id="modal" role="dialog" aria-modal="true" aria-label="我们的双人车票" hidden>
+    <div class="ticket">
+      <button class="close" aria-label="关闭">×</button>
+      <div id="map">
+        <div class="sub"><svg><use href="#train"/></svg> 跨年专列 <span>NO. 2027</span></div>
+        <h2>铁大 <svg><use href="#arrow"/></svg> 我们的未来</h2>
+        <p>双人票　·　01 车　01A　01B</p>
+        <div id="stations"></div>
+        <button class="textBtn" id="restart">回到 2026，再放一场烟花</button>
+      </div>
+      <div id="keepsake" hidden><img alt="新年双人车票"><p>长按图片保存，或 <a download="一起去2027.png">下载车票</a></p></div>
+    </div>
+  </aside>
+  <div id="midnight" hidden><strong></strong><span></span></div>
+  <audio id="music" src="night.mp3" preload="none" loop playsinline></audio>
+  <noscript>请开启 JavaScript，和我一起放烟花。</noscript>
+</main>
+<script src="world.js" defer></script>
+<script src="app.js" defer></script>
+</body></html>
