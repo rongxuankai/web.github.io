@@ -17,7 +17,7 @@
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="star.svg">
 <link rel="preload" href="clock.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="design.css?v=2027g">
+<link rel="stylesheet" href="design.css?v=2027h">
 <style>html,body{margin:0;background:#000}#curtain{position:fixed;inset:0;width:100%;height:100%;background:black;z-index:20;pointer-events:auto}</style>
 <style>#lightFuse{position:fixed;inset:0;width:100%;height:100%;padding:0;border:none;z-index:21;display:block;touch-action:manipulation;cursor:pointer;background:#000}#lightFuse[hidden]{display:none}</style>
 <noscript><style>#curtain,#lightFuse{display:none!important}body.before #app{visibility:visible}</style></noscript>
@@ -194,7 +194,21 @@
       </div>
     </div>
   </section>
-  <div id="veil" hidden aria-hidden="true"><i></i></div>
+  <div id="veil" hidden aria-hidden="true"><i></i>
+    <svg class="path" viewBox="0 0 360 84" fill="none">
+      <defs>
+        <radialGradient id="flightGlow"><stop stop-color="#ffc168" stop-opacity=".51"/><stop offset="1" stop-color="#ff9d3b" stop-opacity="0"/></radialGradient>
+        <linearGradient id="flightThread"><stop stop-color="#efb374" stop-opacity="0"/><stop offset=".28" stop-color="#efb374"/><stop offset=".72" stop-color="#ffedbc"/><stop offset="1" stop-color="#ffdda9" stop-opacity="0"/></linearGradient>
+      </defs>
+      <path d="M0 51 Q90 20 180 42 T360 33" stroke="url(#flightThread)" opacity=".81" stroke-dasharray="2.7 4"/>
+      <g id="haltStars"></g>
+      <g id="paperBird">
+        <ellipse rx="39" ry="26" fill="url(#flightGlow)"/>
+        <path d="M-17 -9 L17 0 -8 2Z" fill="#fff6dc"/><path d="M-8 2 17 0 -5 11Z" fill="#c57640"/><path d="M17 0 -14 9 -4 2Z" fill="#ffe2ab"/>
+      </g>
+    </svg>
+  </div>
+
   <section id="ending" hidden aria-label="小苗亲启">
     
     <div id="desk">
@@ -325,7 +339,7 @@
   <audio id="music" src="night.mp3" preload="none" loop playsinline></audio>
   <noscript>请开启 JavaScript，和我一起放烟花。</noscript>
 </main>
-<script src="world.js?v=2027g" defer></script>
-<script src="app.js?v=2027g" defer></script>
+<script src="world.js?v=2027h" defer></script>
+<script src="app.js?v=2027h" defer></script>
 </body></html>
 
