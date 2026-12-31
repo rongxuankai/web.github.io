@@ -6,22 +6,25 @@
 <title>下一站，和你 · 2027</title>
 <meta name="description" content="一张从石家庄铁道大学出发的双人车票。轻触夜空，和我一起走进 2027。">
 <meta property="og:title" content="下一站，和你 · 给你的跨年烟花">
-<meta property="og:description" content="两张靠在一起的车票，从铁大出发，去往我们的每一个明天。">
+<meta property="og:description" content="轻触黑色屏幕，点燃第一颗烟花。和我从铁大出发，一起去看江南的雨。">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://rongxuankai.github.io/web.github.io/2027/share.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="铁大雪夜，列车前并肩站着两个人，身后是跨年烟花。">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#030407">
+<meta name="theme-color" content="#000000">
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="star.svg">
 <link rel="preload" href="clock.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="design.css?v=2027b">
+<link rel="stylesheet" href="design.css?v=2027c">
 <style>html,body{margin:0;background:#000}#curtain{position:fixed;inset:0;width:100%;height:100%;background:black;z-index:20;pointer-events:auto}</style>
-<noscript><style>#curtain{display:none}</style></noscript>
+<style>#lightFuse{position:fixed;inset:0;width:100%;height:100%;padding:0;border:none;z-index:21;display:block;touch-action:manipulation;cursor:pointer;background:#000}#lightFuse[hidden]{display:none}</style>
+<noscript><style>#curtain,#lightFuse{display:none!important}body.before #app{visibility:visible}</style></noscript>
 </head>
-<body data-mode="start" data-stop="0">
+<body class="before" data-mode="start" data-stop="0">
+<button id="lightFuse" type="button" aria-label="轻触屏幕，点燃第一颗烟花"></button>
+<script>{const b=document.getElementById("lightFuse"); b.onclick=()=>{b.dataset.queued="1"}}</script>
 <canvas id="curtain" aria-hidden="true"></canvas>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="spark" viewBox="0 0 32 32"><path d="M16 0C17.8 13 19 14 30 16C19 18 17.8 19 16 32C14.2 19 13 18 2 16C13 14 14.2 13 16 0Z" fill="currentColor"/></symbol>
@@ -29,6 +32,7 @@
 <symbol id="train" viewBox="0 0 44 44"><g stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" fill="none"><rect x="9" y="6" width="26" height="27" rx="6"/><rect x="13" y="13.5" width="18" height="9.5" rx="2"/><path d="M22 14v8.5M18 10h8M14 33l-6 7m22-7 6 7M12 36.5h20M16 6l6-4 6 4"/></g><circle fill="currentColor" cx="15.5" cy="28" r="1.9"/><circle fill="currentColor" cx="28.5" cy="28" r="1.9"/></symbol>
 <symbol id="letter" viewBox="0 0 42 34"><g stroke="currentColor" fill="none" stroke-width="1.5"><rect x="2" y="3" width="38" height="28" rx="2.5"/><path d="M3 5l18 14L39 5M3 30l13-14m23 14L26 16"/></g><use href="#spark" x="14" y="11" width="14" height="14"/></symbol>
 <symbol id="flight" viewBox="0 0 24 24"><path d="M21 3 2 10l8.6 3.3L14 22zM10.6 13.3 21 3" stroke="currentColor" fill="none" stroke-linejoin="round" stroke-width="1.55"/></symbol>
+<symbol id="recenter" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round"><circle cx="12" cy="12" r="7.7"/><path d="M12 1v5M12 18v5M1 12h5M18 12h5"/></g><circle cx="12" cy="12" r="1.7" fill="currentColor"/></symbol>
 <symbol id="pauseIcon" viewBox="0 0 24 24"><path d="M9 6v12M15 6v12" stroke="currentColor" fill="none" stroke-linecap="round" stroke-width="2.3"/></symbol>
 <symbol id="playIcon" viewBox="0 0 24 24"><path d="M7 4 20 12 7 20Z" fill="currentColor"/></symbol>
 <symbol id="rewind" viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 6M3 5l1 6 6-1" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></symbol>
@@ -56,9 +60,9 @@
     </div>
     <div id="greet">小苗，新年快乐！</div>
     </div>
-    <button id="ignite" aria-label="轻触夜空，放一朵烟花">
+    <button id="ignite" aria-label="再点一下，和我一起跨年">
      <span class="round"><svg id="burst" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round"></svg></span>
-     <span>轻触夜空，放一朵烟花</span>
+     <span>再点一下，和我一起跨年</span>
     </button>
     <button class="primary" id="depart"><span>和我一起出发</span><svg><use href="#arrow"/></svg></button>
     <div class="footerdate">2026.12.31<svg><use href="#spark"/></svg>2027.01.01</div>
@@ -77,6 +81,7 @@
       <div id="caption" aria-live="polite"></div>
       <div id="actions">
         <button id="pause" aria-label="暂停穿行"></button>
+        <button id="centerLook" aria-label="视角回正" hidden><svg aria-hidden="true"><use href="#recenter"/></svg></button>
         <input id="seek" type="range" value="0" min="0" max="1000" aria-label="穿行进度">
         <button id="rideNext"></button>
       </div>
@@ -123,6 +128,6 @@
   <audio id="music" src="night.mp3" preload="none" loop playsinline></audio>
   <noscript>请开启 JavaScript，和我一起放烟花。</noscript>
 </main>
-<script src="world.js?v=2027b" defer></script>
-<script src="app.js?v=2027b" defer></script>
+<script src="world.js?v=2027c" defer></script>
+<script src="app.js?v=2027c" defer></script>
 </body></html>

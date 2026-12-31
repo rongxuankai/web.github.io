@@ -257,7 +257,7 @@ function waterMist(t,c){
 function weather(t){
  const c=show;
  let rain=station===3,inside=view?view.amount:0;
- if(mode!=='story'||quiet||!rain&&(inside<.15||station>1))return;
+ if(mode!=='story'||quiet||!rain)return;
  trailCleared=false;
  c.save();
  if(rain){
@@ -276,13 +276,6 @@ function weather(t){
   if(inside>.15){
    radial(c,W*.32,H*.31,W*.72,H*.54,'#bdd5cc',.139*inside);
    radial(c,W*.95,H*.53,W*.59,H*.34,'#97bdc3',.12*inside)
-  }
- }else{
-  c.fillStyle=station===0?'#f6f9ff':'#ffbec9';
-  for(let i=0;i<75;i++){
-   const x=W*((i*.477+t*.014+sin(1.2*t+i)*.032+1)%1),y=H*((i*.34+t*(.081+(i%8)*.013))%1);
-   const r=.73+(i%7)*.51;
-   c.globalAlpha=inside*(.38+.3*sin(t+i));c.beginPath();c.ellipse(x,y,r,r*(station?.44:1),t+i,0,TAU);c.fill()
   }
  }
  c.restore()
@@ -390,12 +383,13 @@ function firstFire(x,y){
  if(fresh&&!quiet)later(190,()=>launch(W*.64,H*.23,0,.89));shot++
 }
 $('ignite').onclick=e=>firstFire(e.detail?e.clientX:W*.5,e.detail?e.clientY:H*.45);
-$('depart').onclick=()=>travel(0);
+$('depart').onclick=()=>travel(0,!quiet);
 function message(txt){
  let box=$('line');box.replaceChildren();txt.split('|').forEach((part,i)=>{if(i)box.append(document.createElement('br'));box.append(document.createTextNode(part))});reanimate(box)
 }
-function travel(n){
+function travel(n,ride=false){
  if(n<0)return intro();if(n>=stops.length)return envelope();
+ if(!body.classList.contains('chiming')){sparks=[];shells=[];flares=[];trailCleared=false}
  station=n;body.dataset.stop=n;setMode('story');
  const s=stops[n];$('title').textContent=s.name;$('route').textContent='第 '+['一','二','三','四','五'][n]+' 站';$('hint').textContent='拖动旋转 · 点亮星光';
  $('next').innerHTML=n===stops.length-1?'拆开信'+icon('letter'):'下一站'+icon('arrow');
@@ -416,12 +410,13 @@ function travel(n){
  });
  refreshPins(world.render(0,!quiet));
  reanimate($('story'));reanimate($('mini'));updateHint();
- if(!quiet&&n===0){launch(W*.74,H*.277,2,.88);later(525,()=>launch(.192*W,H*.312,1,.91))}
+ if(ride&&!quiet)entrance=setTimeout(beginRide,n===0?2230:1960)
+ if(!quiet&&n===0&&!ride){launch(W*.74,H*.277,2,.88);later(525,()=>launch(.192*W,H*.312,1,.91))}
 }
 function refreshPins(arr){
  const placed=[];
  arr.forEach(([x,y],i)=>{
-   const b=buttons[i];x=clamp(x,26,W-26);y=clamp(y,H*(flat?.12:.235),H*(flat?.9:.713));if(station===4&&i===2&&!pressed[4][2])x-=8;
+   const b=buttons[i];x=clamp(x,26,W-26);y=clamp(y,H*(flat?.12:.235),H*(flat?.9:.713));if(station===4&&i===2){x=clamp(x-(pressed[4][2]?19:6),25,W-25);y-=4}
    for(let [a,b] of placed)if(Math.hypot(x-a,y-b)<43){x=clamp(x+(x<a?-41:41),24,W-24);y-=16}
    placed.push([x,y]);b.style.transform='translate('+(x-25.5)+'px,'+(y-25.5)+'px)'
  })
@@ -522,6 +517,7 @@ function souvenir(){
 }
 let lastFocused;
 function openMap(save=false){
+ cancelEntrance();wake();
  lastFocused=document.activeElement;$('map').hidden=save;$('keepsake').hidden=!save;$('modal').hidden=false;
  const dest=stops.map(s=>s.place).concat('往后的每一年');$('stations').replaceChildren();
  dest.forEach((s,i)=>{let b=document.createElement('button');let p=i===stops.length?'一封信':memory[i].filter(Boolean).length+' / 3';b.innerHTML='0'+(i+1)+'　'+s+'<span>'+p+'</span>';
@@ -530,7 +526,7 @@ function openMap(save=false){
  });
  $('modal').querySelector('.close').focus({preventScroll:true})
 }
-function closeMap(){$('modal').hidden=true;if(lastFocused)lastFocused.focus({preventScroll:true})}
+function closeMap(){$('modal').hidden=true;if(lastFocused)lastFocused.focus({preventScroll:true});wake()}
 $('modal').onclick=e=>{if(e.target===$('modal'))closeMap()};
 $('modal').querySelector('.close').onclick=closeMap;
 $('next').onclick=()=>travel(station+1);$('prev').onclick=()=>travel(station-1);
@@ -563,7 +559,7 @@ for(let action of ['pointerup','pointercancel'])window.addEventListener(action,e
  const {x,y,move}=drag;drag=null;$('app').style.cursor='grab';
  if(!move&&action==='pointerup'){
   let t=performance.now();
-  if(view){playOrPause();return}
+  if(view){if(body.classList.contains('cinema'))wake();else playOrPause();return}
   if(t-lastClick<340)zoomScene(1.12);
   else if(y<H*.75)launch(x,y,shot++%3===2?1:0,.68);
   lastClick=t
@@ -571,14 +567,15 @@ for(let action of ['pointerup','pointercancel'])window.addEventListener(action,e
 });
 $('app').addEventListener('wheel',e=>{if(mode==='story'&&$('modal').hidden){e.preventDefault();zoomScene(Math.exp(-e.deltaY*.0014))}},{passive:false});
 window.addEventListener('keydown',e=>{
- if(prelude){if(e.key==='Escape')finishPrelude();return}
+ if(prelude){if(e.code==='Space'||e.key==='Enter'){e.preventDefault();if(!e.repeat)firePrelude()}return}
  if(e.key==='Escape'){if(!$('modal').hidden)closeMap();else if(view&&view.entering)toggleView();else if(mode==='story')openMap();else if(mode==='wish')envelope();return}
  if(!$('modal').hidden||e.target.tagName==='INPUT')return;
  if(mode==='story'){
+  if(view&&e.key.toLowerCase()==='r'){front();return}
   if(e.key.toLowerCase()==='v'){toggleView();return}
   if(view&&e.code==='Space'&&!e.target.closest('button')){e.preventDefault();playOrPause();return}
-  if(e.key==='ArrowRight')travel(station+1);
-  if(e.key==='ArrowLeft')travel(station-1);
+  if(e.key==='ArrowRight')keepWalking();
+  if(e.key==='ArrowLeft')travel(station-1,!!view&&!quiet);
   if(e.key.toLowerCase()==='a'||e.key.toLowerCase()==='d')spinScene(e.key.toLowerCase()==='a'?-26:26,0)
  }
  if(e.target.closest('button,a'))return;
@@ -595,10 +592,59 @@ const soundings=[
  ['小苗，江南在下雨。','听，雨点落在乌篷上。','小船穿过桥洞，茶楼亮起了灯。','桥上那把红伞底下，是我们俩。'],
  ['到家啦。','听见脚步声，它就跑过来了。','今晚谁陪它下楼散步？','还是一起去吧，我想牵着你的手。']
 ];
-const durations=[17,15,16,21,16];
+const durations=[17,15,16,21,17];
+let hideAt=0,entrance=0;
+function wake(){
+ if(!view)return;
+ hideAt=performance.now()+3050;
+ body.classList.remove('cinema')
+}
+function front(){
+ if(!view)return;
+ view.center=true;wake()
+}
+function keepWalking(){
+ if(view)travel(station+1,!quiet)
+ else travel(station+1)
+}
+function cancelEntrance(){
+ if(!entrance)return;
+ clearTimeout(entrance);entrance=0
+}
+function beginRide(){
+ cancelEntrance();
+ if(mode!=='story'||!$('modal').hidden||view||fingers.size||body.classList.contains('chiming'))return;
+ toggleView()
+}
+function setTourVisibility(dt){
+ if(!view.entering)return;
+ if(!view.playing||view.q>.957||!$('modal').hidden||quiet)wake();
+ else if(performance.now()>hideAt&&!drag&&!fingers.size){
+  body.classList.add('cinema')
+ }
+ if(view.center){
+  const f=Math.exp(-8*dt);
+  view.yaw=Math.atan2(sin(view.yaw),cos(view.yaw))*f;view.pitch*=f;view.focal=1+(view.focal-1)*f;
+  if(abs(view.yaw)+abs(view.pitch)+abs(view.focal-1)<.004){
+    view.yaw=view.pitch=0;view.focal=1;view.center=false
+  }
+ }
+ $('centerLook').hidden=abs(view.yaw)+abs(view.pitch)+abs(view.focal-1)<.035
+}
+$('centerLook').onclick=front;
+$('app').addEventListener('pointermove',e=>{
+ if(view&&e.pointerType==='mouse'&&!e.buttons&&(abs(e.movementX)+abs(e.movementY)>1))wake()
+});
+$('app').addEventListener('pointerdown',e=>{
+ if(!view)cancelEntrance();
+ else if(e.target.closest('button,input'))wake()
+},true);
+$('app').addEventListener('focusin',wake);
+window.addEventListener('keydown',()=>{cancelEntrance();wake()},true);
+
 let view=null,journey=0,caption=-1;
 function overview(){
- view=null;journey=0;caption=-1;body.classList.remove('touring','moving');
+ cancelEntrance();view=null;journey=0;caption=-1;body.classList.remove('touring','moving','cinema');
  $('fly').setAttribute('aria-pressed','false');$('flyText').textContent='沉浸穿行';
  $('controls').hidden=true;$('hotspots').inert=false
 }
@@ -608,20 +654,22 @@ function transport(){
  b.setAttribute('aria-label',end?'再穿行一次':view.playing?'暂停穿行':'继续穿行');
 }
 function toggleView(){
+ cancelEntrance();wake();
  if(mode!=='story'||!$('modal').hidden)return;
  if(view&&view.entering){
-  view.entering=false;view.playing=false;
+  view.entering=false;view.playing=false;view.exitTurn=null;
   $('fly').setAttribute('aria-pressed','false');$('flyText').textContent='沉浸穿行';
   body.classList.remove('touring');$('controls').hidden=true;return
  }
  if(!view){
   if(!body.classList.contains('chiming')){resetTimers();flares=[];sparks=[];shells=[];trailCleared=false}
-  view={entering:true,playing:true,amount:0,q:0,yaw:0,pitch:0,focal:1};
+  view={entering:true,playing:true,amount:0,q:0,yaw:0,pitch:0,focal:1,steady:quiet,center:false};
   journey=0;caption=-1
- }else{view.entering=true;view.playing=view.q<1}
+ }else{view.entering=true;view.playing=view.q<1;view.exitTurn=null}
  $('fly').setAttribute('aria-pressed','true');$('flyText').textContent='返回全景';
  $('hotspots').inert=true;body.classList.add('touring','moving');
- $('controls').hidden=false;
+ $('controls').hidden=false;$('centerLook').hidden=true;
+ wake();hideAt+=1450;
  $('rideNext').innerHTML=(station===stops.length-1?'拆开信':'下一站')+icon('arrow');
  transport();showPosition()
 }
@@ -635,10 +683,11 @@ function showPosition(){
 }
 function advance(dt){
  if(!view||!$('modal').hidden)return;
+ setTourVisibility(dt);
  if(view.entering){
   journey=quiet?1:min(1,journey+dt/1.69);
   if(journey===1&&view.playing){
-   view.q=min(1,view.q+dt/durations[station]);
+   if(!drag?.move&&fingers.size<2)view.q=min(1,view.q+dt/durations[station]);
    if(view.q===1){view.playing=false;transport()}
    showPosition()
   }
@@ -649,31 +698,42 @@ function advance(dt){
  view.amount=journey*journey*(3-2*journey)
 }
 function playOrPause(){
+ wake();
  if(!view||!view.entering)return;
- if(view.q>=1){view.q=0;view.yaw=view.pitch=0;view.focal=1;showPosition()}
+ if(view.q>=1){journey=0;view.amount=0;view.q=0;view.yaw=view.pitch=0;view.focal=1;showPosition()}
  view.playing=!view.playing;transport()
 }
 function spinScene(x,y){
  if(!view)return world.spin(x,y);
- view.yaw=clamp(view.yaw+x*.005,-1.51,1.51);
- view.pitch=clamp(view.pitch+y*.0038,-.68,.68)
+ wake();view.center=false;
+ const rate=clamp(4.8/W,.0038,.0104);
+ view.yaw+=x*rate;
+ view.pitch=clamp(view.pitch+y*rate*.66,-.926,.932)
 }
 function zoomScene(n){
- if(!view)return world.magnify(n);
+ if(!view){cancelEntrance();return world.magnify(n)}
+ wake();view.center=false;
  view.focal=clamp(view.focal*n,.66,1.79)
 }
 $('fly').onclick=toggleView;
 $('pause').onclick=playOrPause;
-$('rideNext').onclick=()=>travel(station+1);
+$('rideNext').onclick=keepWalking;
 $('seek').oninput=e=>{
  if(!view)return;
- view.playing=false;view.q=Number(e.target.value)/1000;
+ wake();view.playing=false;view.q=Number(e.target.value)/1000;
  showPosition();transport()
 };
 
 // One rising shell, five layers of light and the original 2026 sky.
 const curtain=$('curtain'),first=curtain.getContext('2d');
+const fuse=$('lightFuse');
 let prelude=null;
+function firePrelude(){
+ if(!prelude||prelude.start!==null)return;
+ prelude.start=performance.now();
+ fuse.hidden=true;delete fuse.dataset.queued;
+ if(!muted)playMusic()
+}
 function startPrelude(){
  const rng=seed(20270101),traces=[],dots=[];
  const rings=[
@@ -689,22 +749,21 @@ function startPrelude(){
   }
  }
  for(let i=0;i<805;i++)dots.push({a:rng()*TAU,r:.14+rng()**.5*.94,tw:rng()*6,v:rng()*.15});
- prelude={start:0,traces,dots};body.classList.add('before');curtain.style.pointerEvents='auto';curtain.hidden=false;curtain.style.opacity=1;
+ prelude={start:null,traces,dots};body.classList.add('before');curtain.style.pointerEvents='auto';curtain.hidden=false;curtain.style.opacity=1;
+ if(!music.paused)music.pause();
+ pausing=false;fuse.hidden=false;
  $('app').inert=true;fit(first);first.fillStyle='#000';first.fillRect(0,0,W,H);
+ if(fuse.dataset.queued)firePrelude()
 }
 function finishPrelude(){
- prelude=null;curtain.hidden=true;body.classList.remove('before');$('app').inert=false;
+ prelude=null;fuse.hidden=true;curtain.hidden=true;body.classList.remove('before');$('app').inert=false;
  curtain.width=curtain.height=1
 }
-curtain.addEventListener('pointerdown',()=>{
- if(!prelude)return;
- if(!muted)playMusic();
- if(prelude.start&&performance.now()-prelude.start>2150)finishPrelude()
-});
+fuse.onclick=firePrelude;
 function lightFirst(ts){
- if(!prelude)return;
- let {traces,dots}=prelude;if(!prelude.start)prelude.start=ts;
- const time=(ts-prelude.start)*.001*(quiet?3:1),ignition=.34,lift=1.18,t=time-ignition-lift;
+ if(!prelude||prelude.start===null)return;
+ const {traces,dots}=prelude;
+ const time=max(0,ts-prelude.start)*.001*(quiet?3:1),ignition=0,lift=1.18,t=time-lift;
  const c=first,x=W*.5,y=H*.405,r=min(W*.486,H*.42,535);
  if(c.canvas.width!==round(W*dpr)||c.canvas.height!==round(H*dpr))fit(c);
  c.globalAlpha=1;c.globalCompositeOperation='source-over';c.fillStyle='#000';c.fillRect(0,0,W,H);
@@ -712,9 +771,10 @@ function lightFirst(ts){
  if(t>3.03){finishPrelude();return}
  if(t>1.13){
    const k=clamp((t-1.13)/1.85,0,1);curtain.style.opacity=1-k*k*(3-2*k);
-   if(t>1.48){body.classList.remove('before');$('app').inert=false;curtain.style.pointerEvents='none'}
+   body.classList.remove('before');
+   if(t>1.95){$('app').inert=false;curtain.style.pointerEvents='none'}
  }
- const stem=u=>[x+sin(u*9)*min(6,W*.01)*sin(PI*u),y+(H*1.04-y)*(1-u)**1.52];
+ const stem=u=>[x+sin(u*9)*min(6,W*.01)*sin(PI*u),y+(H*1.012-y)*(1-u)**1.52];
  const u=min(1,(time-ignition)/lift);
  c.globalCompositeOperation='lighter';
  if(t<.65&&!quiet){
@@ -790,6 +850,7 @@ function frame(ts){
  requestAnimationFrame(frame);
  if(document.hidden||ts-previous<13)return;
  let dt=min(.1,(ts-previous)*.001);
+ if(prelude?.start===null){previous=ts;return}
  if(prelude){lightFirst(ts);if(prelude&&body.classList.contains('before')){previous=ts;return}}
  if(view)advance(min(.285,(ts-previous)*.001));
  previous=ts;
@@ -816,10 +877,15 @@ function midnight(){
  if(left< -3.2){
   cover.hidden=true;body.classList.remove('chiming');clearTimeout(tickId);return
  }
+ if(prelude){
+  cover.hidden=true;body.classList.remove('chiming');
+  if(prelude.start!==null&&left>0)lastTick=10.5;
+  tickId=setTimeout(midnight,110);return
+ }
  if(!$('modal').hidden||document.activeElement?.tagName==='INPUT'){cover.hidden=true;body.classList.remove('chiming')}
- else if(left>0||lastTick<=10){
+ else if(left>0||lastTick<11){
   const v=max(0,Math.ceil(left));if(v!==lastTick){
-   if(prelude)finishPrelude();cover.hidden=false;lastTick=v;body.classList.add('chiming');
+   cover.hidden=false;lastTick=v;body.classList.add('chiming');
    cover.querySelector('strong').textContent=v||'2027';
    cover.querySelector('span').textContent=v?'和你一起倒数':'小苗，我喜欢你！';
    reanimate(cover.querySelector('strong'));

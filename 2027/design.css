@@ -1,5 +1,5 @@
 @font-face{font-family:Time;src:url(clock.woff2) format('woff2');font-display:swap}
-@font-face{font-family:Song;src:url(letter.woff2?v=2027b) format('woff2');font-display:swap}
+@font-face{font-family:Song;src:url(letter.woff2?v=2027c) format('woff2');font-display:swap}
 @font-face{font-family:Pen;src:url(ink.woff2?v=2027b) format('woff2');font-display:swap}
 :root{color-scheme:dark;--gold:#f4ce90;--paper:#fff0d5;--font:Song,"Songti SC","Noto Serif CJK SC","STSong",serif;--side:clamp(21px,4vw,70px);--top:max(env(safe-area-inset-top,0px),clamp(18px,4vh,42px));--foot:max(21px,env(safe-area-inset-bottom,0px));--year:min(26vw,21.5vh,260px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -253,4 +253,32 @@ body.moving #model{will-change:opacity}
 @media(max-width:620px){
  [data-stop="3"] .pin:before,[data-stop="4"] .pin:before{inset:12px}
  [data-stop="3"] .pin svg,[data-stop="4"] .pin svg{width:19px;height:19px}
+}
+
+/* The camera and subtitle stay visible when the controls fade. */
+#lightFuse:active{transform:none}
+#lightFuse:focus-visible{outline:1px dashed #f7d59766;outline-offset:-12px}
+#controls{background:none}
+#controls::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(to bottom,#05101fad 0%,transparent 22%,transparent 64%,#05091755 77%,#020612de);transition:opacity .6s}
+#controls{isolation:isolate}
+#caption{transition:margin .48s ease;filter:drop-shadow(0 1px 3px #010412)}
+#actions,#app header{transition:opacity .48s ease}
+#centerLook{flex:none;border:1px solid #ffe2b181;border-radius:50%;width:42px;height:42px;background:#08121b66;color:#ffe9ba}
+#centerLook svg{width:22px;height:22px}
+body.cinema #controls:before{opacity:.41}
+body.cinema #actions:not(:has(:focus-visible)) :is(button,input),body.cinema #app header:not(:has(:focus-visible)) button{pointer-events:none}
+body.cinema #app header,body.cinema #actions{opacity:0}
+body.cinema #app header:has(:focus-visible),body.cinema #actions:has(:focus-visible){opacity:1}
+body.cinema #caption{margin-bottom:-27px}
+body.cinema #app{cursor:none!important}
+body.touring #caption{max-width:94vw}
+#actions{position:relative}
+@media(max-width:420px){
+ #actions{gap:11px}
+ #seek{min-width:72px}
+ #centerLook,#pause{height:39px;width:39px}
+ #rideNext{gap:6px;font-size:14px}
+}
+@media (max-height:530px) and (min-aspect-ratio:6/5){
+ body.cinema #caption{margin-bottom:-36px}
 }

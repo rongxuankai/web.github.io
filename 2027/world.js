@@ -611,11 +611,14 @@ gl.useProgram(program);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
   for(let j of [-1,1]){box(j*2.13,.34,-5.82,.086,2.97,.086,wood);wick(j*2.13,3.15,-5.88,.244)}
   anchor(3.96,3.51,1.6)
  }
+ // The taller figure at home measures 1.478 units. Keep the top of
+ // the pup's head ~0.45 units above the paving, including its forehead.
+ const pup={x:-2.015,z:3.44,size:.313,facing:1.30};
  function puppy(){
   // A floppy-eared pup in a red collar. Its tail and feet move
   // independently, keeping the paws close to the garden path.
   const biscuit='#e7a04b',toffee='#b76632',cream='#fff2cf',eye='#291e2b';
-  at(-2.117,.044,3.69,.74,1.04,()=>{
+  at(pup.x,.01,pup.z,pup.facing,pup.size,()=>{
    moving(1,()=>{
     ball(0,.53,-.05,.367,biscuit,.97,1.53,11);
     ball(0,.52,.179,.317,cream,1.12,1.03,9);
@@ -630,7 +633,7 @@ gl.useProgram(program);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
     }
     ball(0,.981,.763,.085,eye,.692,.63,10);
     ball(0,.804,.696,.078,'#ff8081',1,.71,8);ball(0,1.228,.587,.088,cream,1.7,.61,7);
-    anchor(-.39,2.669,.22);
+    anchor(0,4.675,.195);
    });
    moving(2,()=>{
     beam([0,.535,-.444],[0,.74,-.71],.089,biscuit);
@@ -642,26 +645,38 @@ gl.useProgram(program);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
     drum(x,.063,z,.109,.135,.395,biscuit,8);
     ball(x,.092,z+.055,.135,cream,.78,1.166,8)
    })
+   moving(7,()=>{
+    drum(0,-.016,-.067,.52,.49,.016,'#4d5740',12,1.34)
+   })
   });
-  at(-3.74,.03,1.19,.32,.809,()=>{
+  at(-3.81,.03,1.28,.49,.584,()=>{
    box(0,0,0,1.57,1.02,1.38,'#d57a4a');box(0,0,.697,.73,.586,.053,'#372327');
    ball(0,.57,.708,.375,'#382427',.893,.095);
    roof(0,1.07,0,1.91,1.78,.573,'#445c72');drum(.39,.012,1.14,.256,.194,.167,red,12);drum(.39,.179,1.14,.178,.178,.01,'#9fdbea',12)
   })
  }
  function puppyMotion(t,active){
-  let s=active?t:0,advance=flags[2]?1:0;
-  let phase=(1-Math.cos(Math.PI*transit))*.5,run=4*phase*(1-phase),speed=sin(s*13),hop=abs(speed)*.077*run;
-  let x=phase*1.84+.08*sin(s*1.7),y=hop+.022*(1+sin(3.25*s)),z=phase*.657;
-  for(let i=1;i<7;i++){
-   let o=obj[i].offset;o[0]=x;o[1]=y;o[2]=z;
+  const s=active?t:0,phase=.5-.5*cos(PI*transit),run=4*phase*(1-phase);
+  const step=sin(15*s),hop=run*.027*abs(step),y=.003+hop+.004*sin(3.6*s);
+  const x=phase*1.41,z=phase*.166;
+  const yFloor=.01+.061*limit((phase-.86)/.14,0,1);
+  // Round the path and turn to look at the arrivals. Rotate each
+  // connected part around a common origin, then wag about the tail root.
+  const yaw=-1.1*phase+.08*sin(2*s)*(1-run),az=pup.facing+yaw;
+  const base=[pup.x,0,pup.z],tailLength=-.444*pup.size;
+  const tx=sin(pup.facing)*tailLength,tz=cos(pup.facing)*tailLength;
+  for(let i=1;i<=7;i++){
+   const part=obj[i],o=part.offset;
+   o[0]=x;o[1]=yFloor-.01+(i===7?0:y);o[2]=z;
+   part.pivot=base;part.twist=yaw;
    if(i===2){
-    let v=sin(s*(advance?12:8))*(.5+advance*.42);
-    obj[i].pivot=[-2.431,.6,3.349];obj[i].twist=v
-   }
-   if(i>=3){
-    let a=(i===3||i===6?1:-1)*speed;
-    o[0]+=.119*a*run;o[2]+=.119*a*run;o[1]=max(0,a)*run*.132
+    part.pivot=[pup.x+tx,0,pup.z+tz];
+    part.twist+=sin(s*11)*(.73+.29*phase);
+    o[0]+=sin(az)*tailLength-tx;o[2]+=cos(az)*tailLength-tz
+   }else if(i>=3&&i<=6){
+    const a=(i===3||i===6?1:-1)*step;
+    o[0]+=.076*a*run*sin(az);o[2]+=.076*a*run*cos(az);
+    o[1]=yFloor-.01+max(0,a)*.067*run
    }
   }
  }
@@ -750,12 +765,12 @@ gl.useProgram(program);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
    anchor(1.87,2.06,2.09)
   });
   fence([-6.5,2.84],[-4.37,5.58],6);fence([-4.37,5.58],[-1.07,6.34],7);fence([1.07,6.34],[4.69,5.16],8);fence([4.69,5.16],[6.64,2.26],6);
-  flowers(312,(x,z)=>abs(x)<1.4||abs(x)<3.45&&z<2.23);
+  flowers(312,(x,z)=>abs(x)<1.4||abs(x)<3.45&&z<2.23||x> -2.63&&x<0&&z>2.81&&z<4.24);
   couple(0,3.04,1.19,0,.07);
   // The letter box and a puppy near the fence.
   at(1.51,0,5.65,.24,1,()=>{box(0,0,0,.17,1.16,.18,wood);box(0,1,0,.78,.67,.85,red);box(0,1.46,.444,.51,.08,.04,coal);box(0,1.68,0,.921,.094,.976,wood);box(0,1.06,.438,.33,.19,.04,ivory);anchor(0,2.29,0)});
   puppy();
-  streetlight(-2.36,5.66,2.29);streetlight(4.41,2.8,2.43)
+  streetlight(-3.49,5.11,2.29);streetlight(4.41,2.8,2.43)
  }
  function upload(){
   if(!gl)return;let all=new Float32Array(obj.reduce((sum,g)=>sum+g.v.length,0));let n=0;
@@ -825,6 +840,49 @@ gl.useProgram(program);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
  }
 
  let transit=0,prevT=0;
+ // Particles occupy fixed world-space regions. Passing close to them changes
+ // their projection and apparent speed. Only the front layer covers scenery.
+ function airborne(t){
+  if(index===3)return;
+  const snow=index===0,petals=index===1,sea=index===2;
+  const n=snow?740:petals?434:sea?338:376;
+  const range=sea?9:8;
+  ctx.save();
+  for(let i=1;i<=n;i++){
+   const phase=i*15.293;
+   let x=sin(i*41.33)*range,z=cos(i*122.716)*range;
+   const seed=(i*.75487766)%1;
+   let y=0;
+   if(snow||petals){
+    y=6*((seed+4000-t*(.056+(i%8)*.003))%1);
+    x+=sin(phase+t*.61)*.47;z+=.39*cos(t*.97+phase)
+   }else{
+    y=(sea?.084:.98+sin(t*.73+phase)*.475)+seed*(sea?.063:.8);
+    if(sea&&(x<1.88&&z<2.29||abs(x-.26)<1.29&&z>0))continue;
+    x+=.38*cos(phase+t*.914);z+=.31*sin(t*.61+phase)
+   }
+   const [u,v,d,k,w]=project([x,y,z]);
+   if(w<.038||d>=near||u< -16||u>width+16||v<0||v>height)continue;
+   const distance=w/lens;
+   if(distance>5.2||distance<.16||sea&&v<height*.5)continue;
+   const opacity=blend*min(1,(5.2-distance)*.31,(distance-.16)*2.9);
+   let r=limit(k*(.0045+seed*.009)*(petals?1.61:1),.53,13);
+   if(petals||snow){
+    ctx.globalAlpha=opacity*(snow?.74:.92);
+    ctx.fillStyle=snow?'#fff7ee':i%2?'#ffbbce':'#ffe2e5';
+    ctx.beginPath();ctx.ellipse(u,v,r,r*(petals?.25+.38*abs(sin(t*1.9+phase)):1),phase+t*.94,0,T);ctx.fill()
+   }else{
+    const a=.52+.48*sin(t*1.63+phase);
+    ctx.globalAlpha=opacity*a;
+    if(sea)star(ctx,u,v,r*.87,'#fff1be',false);
+    else{
+     r*=.77;radial(ctx,u,v,r*5,r*5,'#ffbd4b',.4);
+     ctx.fillStyle='#ffffaf';ctx.beginPath();ctx.arc(u,v,r*.74,0,T);ctx.fill()
+    }
+   }
+  }
+  ctx.restore()
+ }
  // A path is a list of eye and look-at positions. The view interpolates
  // continuously from an orthographic diorama into a moving pinhole camera.
  const tours=[
@@ -832,7 +890,13 @@ gl.useProgram(program);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
   [[5.84,3.8,8.1, .59,1.36,-.24],[4.38,1.4,5.978, .92,1.12,-.52],[2.99,1.116,4.11, .51,1.16,-.5],[.86,.865,3.15, .13,.729,.19],[-1.62,.93,2.77, .14,.813,.115],[-2.18,1.39,1.31, .61,1.26,-.53],[-1.22,1.64,.42, 1.23,1.36,-.64],[-1.09,2.33,-.664, 1.04,1.82,-.19],[.19,3.01,-1.14, 3.28,4.02,-1.19],[1.83,3.91,.79, 4.07,4.53,-1.16],[2.21,4.57,2.96, 4.49,4.71,-1.06]],
   [[1.11,3.1,9.98,.26,1.91,3.11],[.24,1.8,8.5,.34,1.51,4.46],[-1.33,1.51,6.88,.31,1.48,4.54],[-2.78,.76,4.51,-.1,1.2,2.49],[-3.557,.81,2.495,-1.81,2.26,-1.48],[-2.785,2.03,1.57,-2.06,4.15,-1.6],[-.82,3.12,1.18,-2.17,4.39,-1.62],[.97,3.711,1.2,2.149,2.11,-1.57],[3,2.81,3.11,4.56,1.86,.46],[4.82,1.21,4.5,4.62,1.31,.03],[6.7,1,5.27,4.62,1.7,1.12]],
   [[4.28,4.09,8.87, .42,2.06,.21],[3.23,2.67,9.18, .48,1.82,.48],[1.098,1.16,7.771, .32,1.41,1.52],[-.41,.772,5.539,.424,1.014,2.464],[-.844,.68,3.916,.703,.83,1.724],[-.87,.64,2.449,.12,1.01,-1.17],[-.621,.69,.92, -.04,.885,-2.798],[-.45,.666,-.644,-.17,.902,-4.38],[-.26,.798,-2.026,.128,1.239,-4.361],[.599,1.07,-3.18,-.84,1.68,-4.95],[1.269,1.885,-3.88,-.836,2.11,-2.318],[.6,2.61,-4.067,.06,3.19,-.81],[-.44,3.995,-3.946,.096,3.258,-.654],[-1.482,4.549,-3.277,.14,3.41,-.77]],
-  [[-4.531,3.83,8.18,-1.06,1.95,1.105],[-3.63,2.17,7.848,-1.255,1.04,3.945],[-1.54,1.42,7.26,-1.14,1.099,3.58],[.427,1.386,6.55,-.456,.89,3.41],[.611,1.254,6.515,-.583,.923,4.02],[.378,1.077,6.207,-.22,.911,4.218],[.83,1.112,5.949,-.292,1.038,3.73],[2.114,1.296,4.436,.101,1.234,2.916],[3.41,1.673,3.15,1.44,1.85,1.196],[3.014,2.03,3.85,.667,1.733,1.889],[1.54,2.256,5.569,.22,1.574,2.703],[.173,1.526,6.477,0,1.162,3.528]]
+  // Walk through the open gate, turn towards the puppy, then take a few
+  // steps to the right. The dog stops beside the couple on the path.
+  [[-3.04,2.48,9.87, -.56,1.52,2.19],[-1.73,1.67,8.58,-.49,1.22,2.723],[-.573,1.32,7.416,-.664,1.123,2.891],
+   [-.115,1.186,6.585,-.882,.859,3.287],[-.228,1.082,6.07,-.514,.795,3.27],[-.615,.943,5.553,-.278,.773,3.22],
+   [-.768,.885,5.322,-.168,.762,3.199],[-.39,1.101,5.31,-.12,.833,3.147],[.178,1.286,5.24,-.12,.91,3.024],
+   [.861,1.439,5.03,-.221,1.023,3.119],[1.642,1.532,4.251,-.272,1.105,2.776],[2.293,1.65,3.62,.11,1.379,2.119],
+   [2.764,1.77,3.998,.365,1.628,1.67],[1.983,1.877,4.777,.005,1.481,2.32],[.827,1.695,5.971,-.091,1.218,2.559],[.014,1.361,6.588,-.15,1.004,2.887]]
  ];
  const mix=(a,b,v)=>a+(b-a)*v,limit=(a,l,h)=>min(h,max(l,a));
  function rail(q){
@@ -849,14 +913,27 @@ gl.useProgram(program);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
   cx=width*(wide?.276:.5);cy=height*(wide?.598:.525)+.18*base;
   scale=base;lens=0;focus=[0,0,0];
   if(blend>0){
-   const [x,y,z,tx,ty,tz]=rail(framing);
+   let [x,y,z,tx,ty,tz]=rail(framing);
+   if(index===4&&width>height)ty-=.096*sin(framing*PI);
+   // A hint of motion from walking or floating, tied to distance travelled.
+   // Stopping the camera freezes it, without freezing snow or water.
+   if(!v.steady){
+    const rhythm=framing*PI*[22,19,9,8,18][index],w=sin(PI*framing);
+    const lateral=.034*w*sin(rhythm),bob=(index===3?.022:.016)*w*sin(rhythm*2);
+    x+=lateral;y+=bob;tx+=lateral*.45;ty+=bob*.41
+   }
    const l=hypot(x-tx,y-ty,z-tz)||.001;
    const yaw=Math.atan2(x-tx,z-tz),pitch=Math.asin(limit((y-ty)/l,-1,1));
-   let angleDiff=Math.atan2(sin(yaw-a),cos(yaw-a));
-   a+=blend*(angleDiff+(v.yaw||0));
-   elev=mix(tilt,pitch+(v.pitch||0),blend);
-   focus=[tx*blend,ty*blend,tz*blend];
-   const focal=min(width*1.004,height*.924)*v.focal;
+   const heading=yaw+(v.yaw||0),look=limit(pitch+(v.pitch||0),-1.22,1.32);
+   const turn=Math.atan2(sin(heading-a),cos(heading-a));
+   if(blend===1||v.entering)v.exitTurn=null;
+   else if(v.exitTurn==null)v.exitTurn=turn;
+   a+=blend*(v.exitTurn??turn);
+   elev=mix(tilt,look,blend);
+   // Turn around the eye instead of orbiting a distant target. The camera
+   // stays on its rail, even if the viewer looks behind them under the arch.
+   focus=[(x-l*sin(heading)*cos(look))*blend,(y-l*sin(look))*blend,(z-l*cos(heading)*cos(look))*blend];
+   const focal=min(width*.964,height*(index===4?.752:.878))*v.focal;
    const distance=mix(focal/base,l,blend);
    lens=blend/distance;scale=focal/distance;
    cx=mix(cx,width*.5,blend);cy=mix(cy,height*.493,blend)
@@ -918,9 +995,9 @@ gl.useProgram(program);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
  function render(t,active,view=null){
   if(!obj.length)return [];
   let dt=limit(t-prevT,0,.17);if(t<prevT)transit=0;prevT=t;
-  const welcome=index===4&&view?limit((view.q-.1)*5,0,1)*view.amount:0;
+  const welcome=index===4&&view?limit((view.q-.12)*5.6,0,1)*view.amount:0;
   const state=flags[[0,1,2,1,2][index]]?1:welcome;
-  transit=active?transit+(state-transit)*(1-Math.exp(-dt*(index===4?2.61:1.33))):state;
+  transit=index===4&&view&&view.amount===1?state:active?transit+(state-transit)*(1-Math.exp(-dt*(index===4?2.61:1.33))):state;
   if(index===4)puppyMotion(t,active);
   else{
    let o=obj[1].offset;
@@ -934,6 +1011,7 @@ gl.useProgram(program);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
   if(gl)paintGpu(active?t:0);else if(dirty||view||active)paintSoft();
   dirty=false;ctx.clearRect(0,0,width,height);
   if(index===2||rainy)alongWater(active?t:0);
+  if(active&&blend>.02)airborne(t);
   for(let l of lamps){
    let [x,y,d,k,w]=project(l.p,l.group);
    if(w<.15||d>near||x<0||x>width||y<0||y>height)continue;
