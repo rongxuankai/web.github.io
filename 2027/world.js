@@ -215,6 +215,31 @@ gl.useProgram(program);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
   let last;for(let i=0;i<=n;i++){let t=i/n,p=a.map((q,j)=>q*(1-t)+b[j]*t);p[1]-=sin(PI*t)*dip;
    if(last)beam(last,p,.016,iron,4);last=p;ball(...p,.06,i%4?bright:'!ff9573',1.32,1,5);glow(...p,.31,'#ff9c43',.49)}
  }
+ // Both character rigs place the origin of the frame midway between the eyes.
+ // The temples curve behind the hair and move with the head when she looks up.
+ function miaoGlasses(y,z,scale){
+  at(0,y,z,0,scale,()=>{
+   const frame='#523039',wire='#704437',tip='!eac38d';
+   for(const side of [-1,1]){
+    const ring=a=>[side*(.114+.091*cos(a)),.076*sin(a),-.022*cos(a)];
+    for(let n=0;n<28;n++){
+     const a=T*n/28,b=T*(n+1)/28;
+     beam(ring(a),ring(b),.0081,frame,6)
+    }
+    beam(ring(PI),[side*.013,.009,.023],.0072,wire,6);
+    beam([side*.013,.009,.023],[0,.011,.024],.0072,wire,6);
+    const hinge=[side*.219,.007,-.026],ear=[side*.31,.027,-.293];
+    beam(ring(0),hinge,.0098,wire,6);
+    beam(hinge,[side*.246,.01,-.077],.0082,wire,6);
+    beam([side*.246,.01,-.077],ear,.0082,frame,6);
+    beam(ear,[side*.305,-.011,-.347],.008,frame,5);
+    ball(...hinge,.0098,tip,.91,1.12,7);
+    const u=side<0?1.1:2.04;
+    beam(ring(u),ring(u+.33),.0084,'!b78058',6);
+    beam([side*.114-.055,.021,.013],[side*.114-.036,.041,.013],.0036,'!ffefd1',4)
+   }
+  })
+ }
  function couple(x,z,s=1,a=0,y=0){
   at(x,y,z,a,s,()=>{
    for(let i of [-1,1])at(i*.247,0,0,-i*.182,i>0?.928:1,()=>{
@@ -244,6 +269,7 @@ gl.useProgram(program);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
      beam([0,.791,.197],[.028*j,.800,.195],.0052,'#993937',5)
     }
     for(let j=-1;j<=1;j++)ball(j*.066,.923,.145,.052,hair,.775,.898);
+    if(i>0)miaoGlasses(.863,.225,.691);
     if(index===1){
      ball(0,.995,-.016,.211,hair,.61,1,11);
      if(i>0){
@@ -810,15 +836,8 @@ gl.useProgram(program);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
      ball(.103*side-.009,-.008,.354,.009,'!ffffe6',1,.835,6);
      ball(.17*side,-.084,.281,.047,'#f49780',.51,.39);
      beam([0,-.12,.333],[side*.043,-.11,.329],.008,'#913c35');
-     if(j<0){
-      for(let m=0;m<16;m++){
-       const pt=r=>[.117*side+.091*cos(r),-.016+.078*sin(r),.376-.026*side*cos(r)];
-       beam(pt(m*T/16),pt((m+1)*T/16),.0068,'#412937',5)
-      }
-      beam([0,-.005,.399],[side*.026,-.009,.396],.0068,'#412937');
-      beam([side*.199,-.014,.352],[side*.304,.02,.041],.007,'#412937')
-     }
     }
+    if(j>0)miaoGlasses(-.016,.376,1);
     for(let l=-2;l<=2;l++)ball(l*.092,.206+.034*sin(j*3.8+l*1.79),.241-.024*abs(l),.111,hair,1.19,1.056,10);
     if(j>0){
      ball(.179,.285,-.176,.157,hair,1,1,10);

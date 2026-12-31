@@ -399,6 +399,7 @@ function travel(n){
  if(n<0)return intro();if(n>=stops.length)return envelope();
  if(!body.classList.contains('chiming')){sparks=[];shells=[];flares=[];trailCleared=false}
  station=n;body.dataset.stop=n;setMode('story');
+ if(n===4)warmHand();
  const s=stops[n];$('title').textContent=s.name;
  $('route').textContent=s.place;
  $('hint').textContent=n===0?'轻触暂停 · 拖动环顾':'';
@@ -531,7 +532,14 @@ function readLetter(returning){
  winFocus(reader);reanimate(reader);
  if(!quiet&&!returning)lantern(4)
 }
+function warmHand(){
+ // Load the small letter subset before the envelope opens. Further glyphs
+ // only load on demand, from the same site, without sending the wish.
+ if(!document.fonts?.load)return;
+ for(const font of ['Hand','Flourish'])document.fonts.load('24px '+font,'小苗').catch(()=>{})
+}
 function envelope(returning=false){
+ warmHand();
  setMode('letter');paperStock();
  cancelAnimationFrame(mailAnimation);mailAnimation=0;
  foldState=0;postDrag=null;discardTap=false;
@@ -634,7 +642,7 @@ function drawSheet(){
  }
  c.strokeStyle='#b882538f';c.lineWidth=.85;c.strokeRect(6,6,w-12,h-12);
  c.lineWidth=.41;c.strokeRect(9,9,w-18,h-18);
- c.fillStyle='#995338';c.textBaseline='middle';c.font='13px Song,serif';c.fillText('寄 往   ·   2027',x,.142*h);
+ c.fillStyle='#995338';c.textBaseline='middle';c.font='17px Hand,Song,serif';c.fillText('寄 往   ·   2027',x,.142*h);
  c.strokeStyle='#ac714e70';c.lineWidth=.7;
  for(let i=1;i<=3;i++){
   c.beginPath();c.moveTo(x,y+i*lh);c.lineTo(w-x,y+i*lh);c.stroke()
@@ -888,7 +896,15 @@ function ticketStars(c){
  c.setLineDash([]);c.translate(63,-3);c.rotate(-.36);c.fillStyle='#fff1cf';c.beginPath();c.moveTo(0,-12);c.lineTo(34,0);c.lineTo(0,12);c.lineTo(6,0);c.fill();
  c.beginPath();c.moveTo(6,0);c.lineTo(34,0);c.stroke();goldStar(c,59,0,11,.4);c.restore()
 }
-function souvenir(){
+async function souvenir(){
+ const shown=chosen;
+ const stamp=$('wishWords').textContent;
+ if(document.fonts?.load){
+  const penReady=Promise.all([document.fonts.load('80px Flourish','小苗，我喜欢你！'),document.fonts.load('48px Hand',stamp),document.fonts.load('48px WishScript',stamp)]).catch(()=>{});
+  await Promise.race([penReady,new Promise(resolve=>setTimeout(resolve,1500))]);
+  if(mode!=='wish'||atlas.hidden||shown!==chosen||!$('modal').hidden)return
+ }
+
  let el=document.createElement('canvas');el.width=1080;el.height=1500;
  let c=el.getContext('2d'),g=c.createLinearGradient(0,0,0,1150);
  g.addColorStop(0,'#040816');g.addColorStop(.72,'#282340');g.addColorStop(1,'#714551');c.fillStyle=g;c.fillRect(0,0,1080,1500);
@@ -903,10 +919,12 @@ function souvenir(){
  function words(txt,y,size,f='Song',col='#ffe7ba',x=540,w=915){
   c.textAlign='center';c.fillStyle=col;c.font=size+'px '+f+',serif';c.fillText(txt,x,y,w)
  }
- words('下 一 站 ， 和 你',113,38);ticketStars(c);words('2027',423,266,'Time');words('小苗，我喜欢你！',557,69,'Pen');
- let lines=[],curr='';c.font='42px Song,serif';
+ words('下一站，和你',111,53,'Hand, Song');ticketStars(c);words('2027',423,266,'Time');words('小苗，我喜欢你！',553,80,'Flourish, Hand, Pen');
+ const wishFace='Hand, WishScript, Song';
+ let lines=[],curr='';c.font='48px '+wishFace+',serif';
  for(let ch of chars($('wishWords').textContent.replace(/\s+/g,' '))){if(c.measureText(curr+ch).width>837){lines.push(curr);curr=''}curr+=ch}if(curr)lines.push(curr);
- lines.forEach((l,i)=>words(l,704+i*65-lines.length*20,42));
+ const spacing=min(66,156/max(1,lines.length-1));
+ lines.forEach((l,i)=>words(l,706+(i-(lines.length-1)*.5)*spacing,min(48,spacing*.89),wishFace));
  if(allStars()){
   for(let i=0;i<15;i++){let a=i*TAU/15;star(c,540+83*sin(a)**3,861-3.87*(13*cos(a)-5*cos(2*a)-2*cos(3*a)-cos(4*a)),9,'#ffdf90')}
  }
