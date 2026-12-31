@@ -2,11 +2,11 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>下一站，和你 · 2027</title>
 <meta name="description" content="一张从石家庄铁道大学出发的双人车票。轻触夜空，和我一起走进 2027。">
 <meta property="og:title" content="下一站，和你 · 给你的跨年烟花">
-<meta property="og:description" content="点击屏幕，点燃第一颗烟花。和我从铁大出发，一起去看江南的雨。">
+<meta property="og:description" content="和我一起等零点，点燃新年第一颗烟花。还有一封信，等你亲手拆开。">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://rongxuankai.github.io/web.github.io/2027/share.jpg">
 <meta property="og:image:width" content="1200">
@@ -17,14 +17,43 @@
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="star.svg">
 <link rel="preload" href="clock.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="design.css?v=2027d">
+<link rel="stylesheet" href="design.css?v=2027e">
 <style>html,body{margin:0;background:#000}#curtain{position:fixed;inset:0;width:100%;height:100%;background:black;z-index:20;pointer-events:auto}</style>
 <style>#lightFuse{position:fixed;inset:0;width:100%;height:100%;padding:0;border:none;z-index:21;display:block;touch-action:manipulation;cursor:pointer;background:#000}#lightFuse[hidden]{display:none}</style>
 <noscript><style>#curtain,#lightFuse{display:none!important}body.before #app{visibility:visible}</style></noscript>
 </head>
 <body class="before" data-mode="start" data-stop="0">
-<button id="lightFuse" type="button" aria-label="点击屏幕，点燃第一颗烟花">
-  <span class="invitation" aria-hidden="true">
+<button id="lightFuse" type="button" aria-label="和我一起等零点">
+  <span id="watch" aria-hidden="true" hidden>
+    <span class="dayline">2026<span class="goldRail"></span><svg viewBox="0 0 32 32"><use href="#spark"/></svg><span class="goldRail"></span>2027</span>
+    <span id="clockHeading">小苗，陪我等零点吧</span>
+    <span class="skyDial">
+      <svg class="cradle" viewBox="-360 -162 720 324" fill="none">
+       <defs>
+        <linearGradient id="haloA" x1="0" x2="1" y1="0" y2=".2">
+          <stop stop-color="#ff847e"/><stop offset=".2" stop-color="#fcb367" stop-opacity=".25"/><stop offset=".53" stop-color="#edd4a1" stop-opacity=".68"/><stop offset=".76" stop-color="#aba6ec" stop-opacity=".1"/><stop offset="1" stop-color="#5bf1f8"/>
+        </linearGradient>
+        <radialGradient id="lume"><stop stop-color="currentColor"/><stop offset=".14" stop-color="currentColor" stop-opacity=".45"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></radialGradient>
+        <g id="lucent"><circle fill="url(#lume)" r="23"/><path d="M0-18Q1 -1 13 0Q1 1 0 18Q-1 1 -13 0Q-1 -1 0-18" fill="#fffaea"/></g>
+       </defs>
+       <g stroke="url(#haloA)" stroke-width=".88">
+         <ellipse rx="348" ry="111" transform="rotate(-8)" opacity=".58"/>
+         <ellipse rx="351" ry="100" transform="rotate(5)" opacity=".28"/>
+         <path d="M-337 65 C-350 133 26 199 311 -2" opacity=".32"/>
+       </g>
+       <g id="motes"></g>
+       <use href="#lucent" x="-294" y="-60" style="color:#ffbb6c"/>
+       <use href="#lucent" transform="translate(167 -121) scale(.54)" style="color:#fff0ab"/>
+       <use href="#lucent" transform="translate(289 34) scale(1.3)" style="color:#a2d8ff"/>
+       <use href="#lucent" transform="translate(-153 121) scale(.78)" style="color:#ff86a6"/>
+       <g class="satellite" style="color:#ffd092"><animateMotion dur="18s" repeatCount="indefinite" path="M -344.6 48.4 a348 111 -8 1 0 689.2 -96.8 a348 111 -8 1 0 -689.2 96.8"/><circle fill="url(#lume)" r="15"/><circle r="2.2" fill="#fff"/></g>
+      </svg>
+      <span class="ticks"><span class="tint"><b id="hours">00</b><small>时</small></span><i></i><span class="tint"><b id="minutes">00</b><small>分</small></span><i></i><span class="tint"><b id="seconds">00</b><small>秒</small></span></span>
+    </span>
+    <span id="watchTip">零点后，点击屏幕点燃烟花</span>
+    <span class="cnTime">北京时间　2027.01.01　00:00</span>
+  </span>
+  <span hidden class="invitation" aria-hidden="true">
     <svg class="north" viewBox="-86 -58 172 112" fill="none">
       <defs>
         <linearGradient id="dust" x1="0" x2="1" y1="0" y2="0">
@@ -54,7 +83,58 @@
     <span class="tapNote">点燃我们的第一颗烟花</span>
   </span>
 </button>
-<script>{const b=document.getElementById("lightFuse"); b.onclick=()=>{b.dataset.queued="1"}}</script>
+<script>
+{
+ const cover=document.getElementById('lightFuse'),pendingUntil=Date.parse('2027-01-01T00:00:00+08:00');
+ let timer;
+ function waiting(){
+  const seconds=Math.max(0,Math.ceil((pendingUntil-Date.now())/1000));
+  document.getElementById('watch').hidden=!seconds;
+  cover.querySelector('.invitation').hidden=!!seconds;
+  if(!seconds){cover.setAttribute('aria-label','点击屏幕，点燃第一颗烟花');return}
+  const time=[Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60];
+  ['hours','minutes','seconds'].forEach((key,i)=>document.getElementById(key).textContent=String(time[i]).padStart(2,'0'));
+  timer=setTimeout(waiting,Math.max(20,Math.min(1000,(pendingUntil-Date.now())%1000+6)))
+ }
+ cover.onclick=()=>{
+  if(Date.now()>=pendingUntil)cover.dataset.fire='yes';
+  else cover.dataset.queued=String(Math.min(3,(+cover.dataset.queued||0)+1))
+ };
+ cover.addEventListener('clockready',()=>clearTimeout(timer),{once:true});waiting()
+}
+</script>
+<svg style="position:absolute;width:0;height:0" aria-hidden="true"><defs>
+      <g id="sprout" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round">
+        <path d="M-11 20 Q0 10 2 -4Q5 -19 16 -23Q18 -11 2 -5M0 0Q-18 1 -23 -11Q-8 -13 0 0M-4 11Q14 15 23 0Q8 -2 -4 11M-15 21L-6 22"/>
+      </g>
+      <g id="wild" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linejoin="round">
+       <path d="M0-2C-21-24 4-34 5-21C6-14 1-8 0-2C11-28 30-14 19-6C14-2 7-3 1-1C25-4 29 16 17 15Q6 11 1 0C16 25-5 31-7 20Q-9 13-1 0C-12 21-32 9-20 2C-15-1-9 0-2-1C-31 1-29-22-17-16Q-9-13 0-2Z"/>
+      </g>
+      <g id="blossom">
+       <g fill="currentColor"><path id="fan" d="M0 0Q-13 -15 -7 -20Q-2 -24 0 -19Q6 -25 9 -18Q12 -12 0 0"/>
+        <use href="#fan" transform="rotate(72)"/><use href="#fan" transform="rotate(144)"/><use href="#fan" transform="rotate(216)"/><use href="#fan" transform="rotate(288)"/></g>
+       <circle r="3.6" fill="#eeae4c"/>
+       <path d="M0 -7V7M-6 -4 6 4M-5 4 5 -4" stroke="#ffe4a0" stroke-width="1.35"/>
+      </g>
+      <g id="plum">
+       <g stroke="#673a23" stroke-linecap="round" fill="none">
+        <path d="M195-14L166 20 149 26 128 55 111 65 73 73 54 88 30 87 6 103" stroke-width="3"/>
+        <path d="M122 59L114 48 111 19 102 4M111 36L91 27M81 71L70 63 44 58 28 42M53 88L41 103 18 113M149 27L169 54 163 80 151 95 153 106M165 72L176 83" stroke-width="1.7"/>
+       </g>
+       <g color="#be5a43"><use href="#blossom" transform="translate(110 37) rotate(10) scale(.52)"/><use href="#blossom" transform="translate(27 46) scale(.29)"/><use href="#blossom" transform="translate(174 83) scale(.32)"/><use href="#blossom" transform="translate(57 79) rotate(23) scale(.68)"/><use href="#blossom" transform="translate(152 106) scale(.41)"/></g>
+       <g color="#da8974"><use href="#blossom" transform="translate(70 94) scale(.48)"/><use href="#blossom" transform="translate(135 53) scale(.78)"/><use href="#blossom" transform="translate(23 110) rotate(54) scale(.43)"/><use href="#blossom" transform="translate(102 11) scale(.3)"/></g>
+       <path d="M44 58 Q51 44 61 49Q58 58 44 58M82 68Q76 48 62 46Q65 65 82 68M32 87Q21 74 18 77Q20 88 32 87M167 53Q180 33 189 45Q182 57 167 53M111 48Q124 35 136 39Q127 49 111 48" fill="#6c7d55"/>
+       <g fill="#ad3933"><circle cx="91" cy="27" r="3"/><circle cx="6" cy="103" r="4"/><circle cx="43" cy="66" r="3"/></g>
+      </g>
+    </defs></svg>
+<aside id="tease" role="dialog" aria-modal="true" aria-labelledby="prompt" hidden>
+  <div class="billet grain">
+    <div class="stationeryMark" aria-hidden="true"><i></i><svg viewBox="-35 -28 70 56"><use href="#sprout"/></svg><i></i></div>
+    <h2 id="prompt" aria-live="polite"></h2>
+    <div id="decide"><button id="patient">等到零点</button><button id="peek">我确定</button></div>
+    <p id="fromRong" hidden>--小荣</p>
+  </div>
+</aside>
 <canvas id="curtain" aria-hidden="true"></canvas>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="spark" viewBox="0 0 32 32"><path d="M16 0C17.8 13 19 14 30 16C19 18 17.8 19 16 32C14.2 19 13 18 2 16C13 14 14.2 13 16 0Z" fill="currentColor"/></symbol>
@@ -115,12 +195,82 @@
     </div>
   </section>
   <div id="veil" hidden aria-hidden="true"><i></i></div>
-  <section id="ending" hidden>
-    <div class="mailbox">
-      <p class="kicker">2027 · 第一封信</p>
-      <h1>往后的每一年</h1>
-      <article id="message"></article>
-      <button class="primary" id="wishOpen">许个愿吧 <svg><use href="#spark"/></svg></button>
+  <section id="ending" hidden aria-label="小苗亲启">
+    
+    <div id="desk">
+      <div id="postTitle">小 苗 亲 启</div>
+      <button id="envelope" aria-label="解开信封上的棉线">
+       <span id="packet" aria-hidden="true">
+        <span class="underlay grain"></span>
+        <span class="previewSheet grain">
+         <span>亲爱的小苗：</span><svg viewBox="0 0 195 130"><use href="#plum"/></svg>
+        </span>
+        <span class="kraft grain">
+          <svg viewBox="0 0 400 580" class="inscription">
+           <path d="M0 0H118Q143 174 131 306T164 580H0Z" fill="#935419" opacity=".065"/>
+           <g fill="currentColor" letter-spacing=".06em" style="font-family:Song,serif">
+            <text x="28" y="145" font-size="30" writing-mode="tb">枯木會逢春</text>
+            <text x="67" y="221" font-size="30" writing-mode="tb">我們要走的路</text>
+            <text x="362" y="264" font-size="35" writing-mode="tb">也會繁花似錦</text>
+           </g>
+           <g transform="translate(343 171) rotate(17)" fill="currentColor" style="color:#70482f;font-family:Song,serif" opacity=".65">
+            <circle r="42" stroke="currentColor" fill="none" stroke-width="2.1"/>
+            <circle r="37" stroke="currentColor" fill="none" stroke-width=".6"/>
+            <path id="cancelArc" d="M-30 0A30 30 0 0 1 30 0" fill="none"/>
+            <text font-size="11" letter-spacing="2" text-anchor="middle"><textPath href="#cancelArc" startOffset="50%">石家庄 · 新年</textPath></text>
+            <path stroke="currentColor" d="M-33 -8H33M-33 8H33"/>
+            <text font-size="10" font-family="Georgia,serif" text-anchor="middle" y="4" letter-spacing=".5">2027.01.01</text>
+            <use href="#sprout" transform="translate(0 21) scale(.47)"/>
+           </g>
+           <g style="font-family:Georgia,serif" letter-spacing=".4" fill="currentColor" font-size="12.2">
+            <text y="530" x="20">Even withered trees will</text>
+            <text y="547" x="20">see spring again,</text>
+            <text y="564" x="20">and the road ahead will bloom with flowers.</text>
+           </g>
+           <use href="#wild" transform="translate(260 313) rotate(-11) scale(.57)"/>
+           <use href="#wild" transform="translate(125 464) scale(.75)"/>
+           <use href="#wild" transform="translate(183 497) rotate(30) scale(.98)"/>
+           <text x="204" y="317" text-anchor="middle" fill="#6d321f" font-size="25" writing-mode="tb" letter-spacing=".24em" style="font-family:Pen,Song,serif">小苗亲启</text>
+           <path stroke="#6d321f" stroke-width=".7" d="M185 315V439M222 315V439" opacity=".6"/>
+          </svg>
+        </span>
+        <span class="flap grain"><span class="postcode"><i>2</i><i>0</i><i>2</i><i>7</i><i>0</i><i>1</i></span><span class="stud"></span></span>
+        <svg id="cord" viewBox="0 0 400 580" fill="none">
+          <defs><path id="rope" d="M199 77Q181 60 170 82L151 111M199 77Q169 78 175 112C178 144 175 140 175 180C175 224 225 221 226 187Q229 169 224 140L219 79C217 39 170 49 173 80C177 103 186 125 179 169C172 215 215 218 221 195C231 159 210 120 223 87Q230 57 204 57Q174 55 178 88L184 111Q188 136 183 172C181 211 218 217 218 183C218 150 209 107 217 79Q221 64 203 65Q187 68 205 78Q227 83 241 129L268 193" pathLength="1"/></defs>
+          <g stroke-linecap="round" stroke-linejoin="round" id="spool">
+           <use href="#rope" transform="translate(1 4)" stroke="#60371944" stroke-width="5"/>
+           <use href="#rope" stroke="#b99a68" stroke-width="5"/>
+           <use href="#rope" stroke="#f2dfbd" stroke-width="3.5"/>
+           <use href="#rope" transform="translate(-.45 -.6)" stroke="#fff9e9" stroke-width="1"/>
+          </g>
+        </svg>
+        <span class="stud lower"></span><span class="stud upper"></span>
+        <span id="tug"></span>
+       </span>
+      </button>
+      <p id="postHint" aria-live="polite">轻点信封，或拉开棉线</p>
+    </div>
+    <div id="reading" hidden tabindex="0" aria-label="小荣写给小苗的信">
+      <article id="message" class="grain">
+        <svg class="plum" viewBox="0 0 195 130" aria-hidden="true"><use href="#plum"/></svg>
+        <div class="postdate">石家庄　·　新岁笺</div>
+        <div id="prose"><p>亲爱的小苗：</p>
+<p>展信佳。</p>
+<p>岁序常易，华章日新，昔日心意，未及落纸；今朝新岁，补写素笺。愿借这一纸墨香，补上这份迟来却无比真诚的告白。</p>
+<p>我言山高，你懂其巍峨；你言水深，我知其澄澈；世间相遇易，而三观相契、灵犀相通者万中无一。羡君慧眼，能于纷纭中析微见著；惜君静气，甘在喧嚣外守拙藏锋；念君清澄，纵历世事而不染俗尘。</p>
+<p>吾所慕者，非依附之菟丝，乃并立之乔木；吾所愿者，非一人之独行，乃两心之相携；最好的情分，从来不是驻足停留，而是并肩登高；各挺枝干凌云起，共承风雨向阳生。正值负笈求索、潜心治学之际。世人皆道寒窗寂寥，我自与你同行后，觉每页书卷、每盏孤灯，皆有了温热的颜色。</p>
+<p>晴日里，愿伴你共赏草木晴川；微雨时，愿为你撑起一方晴空；若偶尔乌云压境、心生烦闷，你尽管把小脾气留给我，我自有千般耐心，陪你等云开月明。</p>
+<p class="vow">知音难觅，吾幸得同频之你；</p>
+<p class="vow">前路漫漫，吾愿共进步之程；</p>
+<p class="vow">万般情绪，吾甘为安放之所。</p>
+<p>纸短情长，不负新岁，最后只愿郑重说一句：<strong>小苗，我喜欢你。</strong></p></div>
+        <footer><span>小荣</span><span class="vermilion" aria-hidden="true">小<br>荣</span><time datetime="2027-01-01">二〇二七年元旦</time></footer>
+        <svg class="lastTwig" viewBox="0 0 195 130" aria-hidden="true"><use href="#plum"/></svg>
+      </article>
+      <div id="afterword">
+       <button id="fold">把信收好</button>
+       <button id="wishOpen">许个愿吧 <svg><use href="#spark"/></svg></button>
+      </div>
     </div>
   </section>
   <section id="wishView" hidden>
@@ -152,10 +302,11 @@
       <div id="keepsake" hidden><img alt="新年双人车票"><p>长按图片保存，或 <a download="一起去2027.png">下载车票</a></p></div>
     </div>
   </aside>
-  <div id="midnight" hidden><strong></strong><span></span></div>
+
   <audio id="music" src="night.mp3" preload="none" loop playsinline></audio>
   <noscript>请开启 JavaScript，和我一起放烟花。</noscript>
 </main>
-<script src="world.js?v=2027d" defer></script>
-<script src="app.js?v=2027d" defer></script>
+<script src="world.js?v=2027e" defer></script>
+<script src="app.js?v=2027e" defer></script>
 </body></html>
+
