@@ -17,7 +17,7 @@
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="star.svg">
 <link rel="preload" href="clock.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="design.css?v=2027h">
+<link rel="stylesheet" href="design.css?v=2027i">
 <style>html,body{margin:0;background:#000}#curtain{position:fixed;inset:0;width:100%;height:100%;background:black;z-index:20;pointer-events:auto}</style>
 <style>#lightFuse{position:fixed;inset:0;width:100%;height:100%;padding:0;border:none;z-index:21;display:block;touch-action:manipulation;cursor:pointer;background:#000}#lightFuse[hidden]{display:none}</style>
 <noscript><style>#curtain,#lightFuse{display:none!important}body.before #app{visibility:visible}</style></noscript>
@@ -155,8 +155,10 @@
   <canvas id="show" aria-hidden="true"></canvas>
   <header>
     <button id="brand" aria-label="查看旅程车票"><svg><use href="#train"/></svg><span>下一站，和你</span></button>
+    <button id="repair" aria-pressed="false" aria-keyshortcuts="L" title="切换光影模式，快捷键 L" type="button">简化光影</button>
     <button id="audio" aria-label="打开音乐" aria-pressed="false"><i></i><i></i><i></i><i></i><i></i></button>
   </header>
+  <div id="pictureNote" role="status" hidden></div>
   <section id="opening">
     <div class="hero"><p class="kicker" id="toYou">写给我最喜欢的人</p>
     <div id="year" aria-label="2026"><div class="digits"><span>202</span><span class="last"><b>6</b><b>7</b></span></div>
@@ -194,7 +196,7 @@
       </div>
     </div>
   </section>
-  <div id="veil" hidden aria-hidden="true"><i></i>
+  <div id="veil" hidden aria-hidden="true"><i></i><p id="railStop"></p><p id="stationMemo"></p>
     <svg class="path" viewBox="0 0 360 84" fill="none">
       <defs>
         <radialGradient id="flightGlow"><stop stop-color="#ffc168" stop-opacity=".51"/><stop offset="1" stop-color="#ff9d3b" stop-opacity="0"/></radialGradient>
@@ -326,20 +328,45 @@
     <div class="ticket">
       <button class="close" aria-label="关闭">×</button>
       <div id="map">
-        <div class="sub"><svg><use href="#train"/></svg> 跨年专列 <span>NO. 2027</span></div>
+        <div class="sub"><svg><use href="#train"/></svg> 跨年专列 <span>NO. G2027</span></div>
         <h2>铁大 <svg><use href="#arrow"/></svg> 我们的未来</h2>
-        <p>双人票　·　01 车　01A　01B</p>
+        <p class="seatLine">小苗　01A · 靠窗<i></i>小荣　01B · 邻座</p>
+        <p class="storyCount">双人票 · 01 车厢<span id="tripCount"></span></p>
         <div id="stations"></div>
         <button class="textBtn" id="restart">回到 2026，再放一场烟花</button>
       </div>
-      <div id="keepsake" hidden><img alt="新年双人车票"><p>长按图片保存，或 <a download="一起去2027.png">下载车票</a></p></div>
+      <div id="keepsake" hidden>
+        <div class="faceTools">
+          <div class="ticketSides" role="group" aria-label="车票正反面">
+            <button type="button" id="fare" aria-pressed="true">双人车票</button>
+            <button type="button" id="promises" aria-pressed="false">五站之约</button>
+          </div>
+        </div>
+        <div id="printViewport">
+          <div id="paperCopy">
+            <img id="imprint" alt="跨年双人车票" draggable="false">
+            <div id="stampButtons" hidden></div>
+          </div>
+          <p id="printStatus" role="status"></p>
+        </div>
+        <div class="ticketActions">
+          <div id="printHints">
+            <label id="privateLabel"><input type="checkbox" id="conceal"> 隐藏愿望</label>
+            <span id="stampHint" hidden>点邮戳，换一句约定</span>
+            <button type="button" id="readTicket" aria-pressed="false">放大看</button>
+          </div>
+          <a id="savePrint" download="下一站和你-双人票.png">保存正面</a>
+        </div>
+        <p class="pressHint">也可以长按图片保存</p>
+        <div id="printAlt" aria-live="polite" class="printAlt"></div>
+      </div>
     </div>
   </aside>
 
   <audio id="music" src="night.mp3" preload="none" loop playsinline></audio>
   <noscript>请开启 JavaScript，和我一起放烟花。</noscript>
 </main>
-<script src="world.js?v=2027h" defer></script>
-<script src="app.js?v=2027h" defer></script>
+<script src="world.js?v=2027i" defer></script>
+<script src="app.js?v=2027i" defer></script>
 </body></html>
 

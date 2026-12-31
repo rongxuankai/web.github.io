@@ -14,7 +14,7 @@
   }
  }
  let paper=gl?null:canvas?.getContext('2d',{alpha:true,willReadFrequently:true});
- const ctx=overlay?.getContext('2d',{alpha:true,willReadFrequently:!gl});
+ let ctx=overlay?.getContext('2d',{alpha:true,willReadFrequently:!gl});
  let width=1,height=1,scale,cx,cy,wide,pixel,angle=.26,tilt=.435,zoom=1,index,flags=[];
  let groundLight=[],vertex=[],lamps=[],labels=[],points=[],anchors=[],obj=[],rng;
  let px=0,py=0,pz=0,turn=0,k=1,group=0,dirty=true,program,vbo,dims,camera,offset,position,tint;
@@ -41,10 +41,14 @@
     color=rgb;fog=1.-exp(-max(0.,-d+.45)*air.x*air.y);
    }`));
   gl.attachShader(program,shader(gl.FRAGMENT_SHADER,`
+   #ifdef GL_FRAGMENT_PRECISION_HIGH
+   precision highp float;
+   #else
    precision mediump float;
-   varying vec3 color,wp;
-   varying float fog;
-   uniform vec3 air,mist;
+   #endif
+   varying mediump vec3 color,wp;
+   varying mediump float fog;
+   uniform mediump vec3 air,mist;
    uniform float river,mode,readingLamp;
    void main(){
     vec3 c=color;
@@ -1778,7 +1782,7 @@ part('lotus'+x,()=>{
     for(let j=0;j<11;j++){
      const p=(t*(hearth?.413:.527)+x+12+j/11)%1;
      const dx=h*(.117*sin(t*2.1-p*6.9+x)*p+(hearth?.57*p*p:.12*p*p)),r=s*h*(.037+.141*p);
-     if(r>0)radial(ctx,u+s*dx,v-h*p*s,r,r*1.57,'#fff8e5',sin(PI*p)*(hearth?.17:.31))
+     if(r>0&&r<min(width,height)*.13)radial(ctx,u+s*dx,v-h*p*s,r,r*1.57,'#fff8e5',sin(PI*p)*(hearth?.17:.31))
     }
    }
   }
@@ -1886,15 +1890,15 @@ part('lotus'+x,()=>{
   visible(g)
  }
  const zero=[0,0,0],up=[0,1,0];
- let density=1,quality=1;
+ let density=1,quality=1,simple=false,parked=null;
  function adjustBuffer(){
   const budget=gl?2110000:304000;
-  pixel=min(density,gl?2.2:1.2,sqrt(budget/(width*height)))*quality;
+  pixel=min(density,gl?2.2:1.2,4096/max(width,height),sqrt(budget/(width*height)))*quality;
   const w=max(1,round(width*pixel)),h=max(1,round(height*pixel));
   if(w!==canvas.width||h!==canvas.height){canvas.width=w;canvas.height=h}
-  if(gl)gl.viewport(0,0,w,h);
+  if(gl)gl.viewport(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight);
   // Labels stay legible even when 3D detail is scaled back.
-  const d=min(density,sqrt((gl?1650000:650000)/(width*height)),gl?1.9:1.35);
+  const d=min(density,4096/max(width,height),sqrt((gl?1650000:650000)/(width*height)),gl?1.9:1.35);
   if(overlay.width!==round(width*d)||overlay.height!==round(height*d)){
    overlay.width=max(1,round(width*d));overlay.height=max(1,round(height*d))
   }
@@ -1907,7 +1911,9 @@ part('lotus'+x,()=>{
   quality=next;adjustBuffer()
  }
  function resize(w,h,ratio,flat){
-  width=w;height=h;wide=flat;density=ratio;adjustBuffer()
+  width=max(1,w);height=max(1,h);wide=flat;density=ratio;adjustBuffer();
+  if(ctx?.reset)ctx.reset();else if(overlay)overlay.width=overlay.width;
+  ctx?.setTransform(overlay.width/width,0,0,overlay.height/height,0,0)
  }
  let cosa,sina,cost,sint;
  // Perspective-correct depth and near-plane clipping on phones without WebGL.
@@ -1923,14 +1929,33 @@ part('lotus'+x,()=>{
    sw=instance.exports;dirty=true
   }).catch(()=>{sw=null})
  }
- function useCPU(){
+ function useCPU(temporary=false){
   if(!gl)return;
   const prev=canvas,newCanvas=prev.cloneNode(false);
   const c=newCanvas.getContext('2d',{alpha:true,willReadFrequently:true});
   if(!c)return;
   canvas=newCanvas;paper=c;prev.replaceWith(canvas);
-  gl.deleteBuffer(vbo);gl.deleteProgram(program);
-  gl=null;quality=.8;adjustBuffer();dirty=true;loadRaster()
+  if(temporary&&!gl.isContextLost())parked={gl,canvas:prev};
+  else{gl.deleteBuffer(vbo);gl.deleteProgram(program)}
+  gl=null;quality=.8;adjustBuffer();dirty=true;if(!sw)loadRaster()
+ }
+ function simplify(on){
+  simple=on;
+  if(on&&gl)useCPU(true);
+  if(!on&&parked){
+   const prior=parked;parked=null;
+   if(!prior.gl.isContextLost()){
+    canvas.replaceWith(prior.canvas);canvas=prior.canvas;gl=prior.gl;
+    paper=null;quality=.84;gl.bindBuffer(gl.ARRAY_BUFFER,vbo);upload()
+   }
+  }
+  // A fresh backing store also recovers from a lost 2D texture tile.
+  if(overlay?.parentNode){
+   const light=overlay.cloneNode(false);
+   const next=light.getContext('2d',{alpha:true,willReadFrequently:simple||!gl});
+   if(next){overlay.replaceWith(light);overlay=light;ctx=next}
+  }
+  adjustBuffer()
  }
  function accelerated(){
   const w=canvas.width,h=canvas.height;
@@ -2185,6 +2210,15 @@ part('lotus'+x,()=>{
  }
  function project(p,g=0){return screen(local(p[0],p[1],p[2],g))}
  function paintGpu(t){
+  // Some browsers lower the actual framebuffer size under memory pressure.
+  // A scissored clear or a retained viewport produces rectangular blind areas.
+  if(!gl.drawingBufferWidth||!gl.drawingBufferHeight){
+   useCPU();if(!gl)paintFallback();return
+  }
+  gl.disable(gl.SCISSOR_TEST);gl.disable(gl.BLEND);
+  gl.colorMask(true,true,true,true);gl.depthMask(true);
+  gl.clearColor(0,0,0,0);gl.clearDepth(1);
+  gl.viewport(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight);
   gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform4f(camera,cosa,sina,cost,sint);
   gl.uniform4f(dims,scale*2/width,scale*2/height,cx*2/width-1,1-cy*2/height);
   gl.uniform3fv(focusU,focus);gl.uniform1f(lensU,lens);gl.uniform2f(depthU,depthA,depthB);
@@ -2240,25 +2274,37 @@ part('lotus'+x,()=>{
   choreography(active?t:0,view);
   for(const g of obj)transform(g);
   if(gl)paintGpu(active?t:0);else if(dirty||view||active)paintFallback();
-  dirty=false;ctx.clearRect(0,0,width,height);
-  if(index===1||rainy){alongWater(active?t:0);wakes(active?t:0)}
-  if(active)atmosphericDetails(t);
-  if(active&&blend>.02)airborne(t);
-  for(let l of lamps){
+  dirty=false;
+  if(ctx.reset&&ctx.globalCompositeOperation!=='source-over')ctx.reset();
+  else{
+   ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
+   ctx.clearRect(0,0,overlay.width,overlay.height);ctx.beginPath()
+  }
+  ctx.setTransform(overlay.width/width,0,0,overlay.height/height,0,0);
+  if(!simple&&(index===1||rainy)){alongWater(active?t:0);wakes(active?t:0)}
+  if(active&&!simple)atmosphericDetails(t);
+  if(!simple&&active&&blend>.02)airborne(t);
+  // Project into the current viewport and soften sources that actually pass
+  // the eye. In particular, the train's boost is applied *before* the cap.
+  const short=min(width,height);
+  if(!simple)for(const l of lamps){
    if(!on(obj[l.group]))continue;
-   let [x,y,d,k,w]=project(l.p,l.group);
-   if(w<.15||d>near||x<0||x>width||y<0||y>height)continue;
+   const [x,y,d,k,w]=project(l.p,l.group);
+   if(!Number.isFinite(x+y+k+d+w)||w<.15||d>=near||d< -55)continue;
    if((d<-.7&&l.p[1]<1.6||d< -2.8)&&blend<.8||l.p[1]<0&&blend>.19)continue;
-   const r=min(l.r*k,min(width,height)*.26)*(index===0&&l.group===1&&flags[0]?2.56:1);
-   let alpha=l.power*(.91+(active?.09*sin(t*2+d):.08));
-   if(blend>.25)alpha*=.65*min(1,1.6/w);
-   radial(ctx,x,y,r,r,l.color,alpha)
+   const train=index===0&&l.group===1&&flags[0],radius=l.r*k*(train?1.8:1);
+   const cap=short*(train?.189:.148),r=cap*Math.tanh(radius/cap);
+   if(r<.55||x< -r||x>width+r||y< -r||y>height+r)continue;
+   const strength=l.power*(.91+(active?.09*sin(t*2+d):.08));
+   const distance=1-blend+blend*.65*min(1,1.6/w)*smooth(.16,.43,w);
+   const alpha=limit(strength*distance*min(1,cap*1.45/radius),0,.5);
+   if(alpha>.006)radial(ctx,x,y,r,r,l.color,alpha)
   }
   for(let q of labels){
    const a=azimuth-q.a;
    if(cos(a)<.31)continue;
    let [x,y,d,k,w]=project(q.p,q.txt==='铁道兵号'?1:0);
-   if(w<.2||d>=near||abs(x-cx)>width||abs(y-cy)>height||blend>.45&&w>(index===2?4.86:index===1?2.94:1.52))continue;
+   if(!Number.isFinite(x+y+w+k)||k*q.h>min(width,height)*.14||w<.2||d>=near||abs(x-cx)>width||abs(y-cy)>height||blend>.45&&w>(index===2?4.86:index===1?2.94:1.52))continue;
    if(blend>.69&&((q.txt==='长安公园'&&framing>.143)||(q.txt==='矢量咖啡'&&framing<.105)||(q.txt==='西西弗书店'&&framing>.181)))continue;
    if(blend>.815&&q.txt==='石家庄铁道大学'&&framing<.225)continue;
    // Keep the school name on the lintel as its outer characters leave the frame.
@@ -2284,9 +2330,9 @@ part('lotus'+x,()=>{
  function magnify(delta){zoom=max(.73,min(1.51,zoom*delta));dirty=true}
  if(!canvas)return {compile};
  if(!gl)loadRaster();
- setup();canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();if(gl)useCPU()});
+ setup();canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();if(gl&&e.target===canvas)useCPU()});
  
- return {make,render,spin,magnify,resize,tune,useCPU,get accelerated(){return !!sw},get quality(){return quality},get pins(){return points},get gpu(){return !!gl}}
+ return {make,render,spin,magnify,resize,tune,useCPU,simplify,get simple(){return simple},get accelerated(){return !!sw},get quality(){return quality},get pins(){return points},get gpu(){return !!gl}}
 }
 
 // Reuse this exact same origin script in a classic worker. A local copy,
